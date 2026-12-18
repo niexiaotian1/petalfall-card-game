@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petalfall — Duel of the Nine Orchards</title>
+<style>
+:root{
+  --ink:#122b2a; --cream:#fff6e3; --paper:#fdf3d8; --teal:#0d3b3a; --teal2:#14524d;
+  --coral:#ff7a5c; --gold:#f2b544; --mint:#7fd8a4; --rose:#ef6f9c; --sky:#6fc3df; --violet:#9a7fd4;
+  --shadow:0 18px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif; color:var(--cream);
+  background:
+    radial-gradient(1100px 520px at 85% -10%, rgba(242,181,68,.35), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(239,111,156,.28), transparent 60%),
+    radial-gradient(700px 500px at 50% 120%, rgba(127,216,164,.22), transparent 60%),
+    linear-gradient(160deg,#082625 0%, #0d3b3a 45%, #123f35 100%);
+  overflow:hidden; user-select:none;
+}
+#petals{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1}
+.petal{position:absolute; top:-40px; border-radius:80% 0 80% 0; opacity:.55; animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) translateX(6vw) rotate(340deg)}}
+#app{position:relative; z-index:2; height:100vh; display:flex; flex-direction:column; padding:10px 18px 8px; max-width:1460px; margin:0 auto}
+/* ---------- top bar ---------- */
+#topbar{display:flex; align-items:center; gap:14px; padding:2px 4px 8px}
+#logo{font-family:Georgia,"Times New Roman",serif; font-size:26px; letter-spacing:3px; font-weight:700;
+  background:linear-gradient(90deg,#ffe9b0,#f2b544 45%,#ef6f9c); -webkit-background-clip:text; background-clip:text; color:transparent}
+#logo small{display:block; font-size:10px; letter-spacing:4px; color:#bfe3d2; -webkit-text-fill-color:#bfe3d2; font-family:inherit}
+.chip{background:rgba(255,246,227,.1); border:1px solid rgba(255,246,227,.25); border-radius:999px; padding:5px 13px; font-size:13px; font-weight:600}
+.chip b{color:var(--gold)}
+#seasonChip{display:flex; align-items:center; gap:8px}
+#seasonWheel{display:inline-flex; gap:3px}
+#seasonWheel span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.12);opacity:.45;transition:.3s}
+#seasonWheel span.on{opacity:1; transform:scale(1.25); box-shadow:0 0 0 2px var(--gold), 0 0 14px rgba(242,181,68,.8)}
+.spacer{flex:1}
+.tbtn{background:rgba(255,246,227,.1); color:var(--cream); border:1px solid rgba(255,246,227,.3); border-radius:10px;
+  padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer; transition:.15s}
+.tbtn:hover{background:rgba(255,246,227,.22); transform:translateY(-1px)}
+/* ---------- heroes ---------- */
+.heroRow{display:flex; align-items:center; gap:16px}
+.portrait{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:40px;flex:none;
+  background:radial-gradient(circle at 32% 28%, #fff8e6, #f2d492 55%, #d99a3d); border:3px solid var(--gold);
+  box-shadow:0 0 0 4px rgba(242,181,68,.25), var(--shadow)}
+.portrait.enemy{background:radial-gradient(circle at 32% 28%, #ffe3ec, #e58bb0 55%, #a04a72); border-color:var(--rose)}
+.heroInfo{min-width:210px}
+.heroName{font-family:Georgia,serif; font-size:21px; font-weight:700; letter-spacing:.5px}
+.heroTitle{font-size:12px; color:#bfe3d2; letter-spacing:1.5px; text-transform:uppercase}
+.hpbar{margin-top:6px; width:230px; height:18px; border-radius:999px; background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.3); overflow:hidden; position:relative}
+.hpfill{height:100%; border-radius:999px; transition:width .6s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,#57c785,#a8e063)}
+.hpfill.enemy{background:linear-gradient(90deg,#e05260,#ff8a5c)}
+.hptext{position:absolute; inset:0; display:grid; place-items:center; font-size:12px; font-weight:800; text-shadow:0 1px 3px #000}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.handBacks{display:flex; margin-left:6px}
+.back{width:44px;height:62px;border-radius:8px;margin-left:-16px;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,#7a3b5e 0 6px,#8f4a70 6px 12px); border:2px solid #f2c9da;
+  display:grid;place-items:center;font-size:20px; box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.back:first-child{margin-left:0}
+.deckInfo{font-size:12.5px; color:#cfe8da; line-height:1.55}
+.deckInfo b{color:#fff}
+#log{flex:1; min-width:0; height:74px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end;
+  font-size:13px; color:#e8f4ec; text-align:right; mask-image:linear-gradient(to bottom,transparent,#000 45%)}
+#log div{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.92}
+#log b{color:var(--gold)}
+/* ---------- board ---------- */
+#board{flex:1; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; padding:10px 2px; min-height:0}
+.lane{position:relative; border-radius:20px; padding:10px 10px 8px;
+  background:linear-gradient(180deg, rgba(239,111,156,.13), rgba(255,246,227,.05) 42%, rgba(127,216,164,.13));
+  border:1.5px solid rgba(255,246,227,.16)}
+.laneName{text-align:center; font-size:11px; letter-spacing:3px; color:#cfe8da; text-transform:uppercase; margin-bottom:6px}
+.laneName b{color:var(--gold)}
+.slot{height:calc(50% - 22px); min-height:138px; border-radius:16px; display:grid; place-items:center; position:relative;
+  border:2px dashed rgba(255,246,227,.18); transition:.2s}
+.slot.foe{margin-bottom:10px}
+.slot.targetable{border-color:var(--gold); background:rgba(242,181,68,.14); cursor:pointer; animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(242,181,68,.25)}}
+.slot .ghost{font-size:34px; opacity:.22}
+.vs{text-align:center; font-family:Georgia,serif; color:rgba(255,246,227,.4); font-size:13px; letter-spacing:2px; height:0; position:relative; top:-4px}
+/* ---------- cards ---------- */
+.card{width:158px; height:218px; border-radius:16px; padding:9px 10px 8px; position:relative; flex:none;
+  background:linear-gradient(165deg,#fffaf0,#f7e7c3 70%,#efd9a7); color:var(--ink);
+  border:2.5px solid #d9b96a; box-shadow:0 14px 28px rgba(0,0,0,.45);
+  display:flex; flex-direction:column; transition:transform .18s, box-shadow .18s}
+.card .cost{position:absolute; top:-11px; left:-11px; width:36px; height:36px; border-radius:50%; z-index:3;
+  background:radial-gradient(circle at 32% 28%,#ffe9a8,#f2b544 60%,#c07f14); border:2.5px solid #fff3d0;
+  display:grid; place-items:center; font-weight:900; font-size:17px; color:#5b3a00; box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.card .suit{position:absolute; top:7px; right:9px; font-size:17px}
+.card h3{font-family:Georgia,serif; font-size:15.5px; line-height:1.12; padding-right:20px; min-height:34px}
+.card .art{height:74px; border-radius:11px; display:grid; place-items:center; font-size:52px; margin:5px 0 6px;
+  border:1.5px solid rgba(0,0,0,.14); text-shadow:0 4px 10px rgba(0,0,0,.25); position:relative; overflow:hidden}
+.card .art::after{content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 115%, rgba(255,255,255,.55), transparent 55%)}
+.card .kw{font-size:10.5px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; text-align:center}
+.card .text{font-size:11.8px; line-height:1.32; text-align:center; color:#3c4a44; flex:1; padding-top:2px}
+.card .stats{display:flex; justify-content:space-between; align-items:center; margin-top:3px}
+.stat{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;
+  border:2.5px solid rgba(255,255,255,.85); box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.stat.atk{background:radial-gradient(circle at 32% 28%,#ffb59d,#e0523c 65%,#a52c1a)}
+.stat.hp{background:radial-gradient(circle at 32% 28%,#b9ecc9,#3d9d63 65%,#1f6b3e)}
+.stat.buffed{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(242,181,68,.9)}
+.card.mini{width:132px; height:182px; padding:8px}
+.card.mini .art{height:56px; font-size:42px}
+.card.mini h3{font-size:13.5px; min-height:30px}
+.card.mini .text{font-size:10.8px}
+.card.mini .stat{width:33px;height:33px;font-size:15px}
+.card.sick{filter:saturate(.55) brightness(.92)}
+.card.warded::before{content:"🛡"; position:absolute; top:26px; right:6px; font-size:17px; z-index:3; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.card.rooted::before{content:"🌿"; position:absolute; top:26px; right:6px; font-size:17px; z-index:3}
+.card.pop{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6) translateY(26px); opacity:0}}
+.card.lungeUp{animation:lungeUp .5s}
+.card.lungeDown{animation:lungeDown .5s}
+@keyframes lungeUp{40%{transform:translateY(-46px) scale(1.07) rotate(-2deg)}}
+@keyframes lungeDown{40%{transform:translateY(46px) scale(1.07) rotate(2deg)}}
+.card.dying{animation:die .55s forwards}
+@keyframes die{to{transform:scale(.7) rotate(9deg) translateY(18px); opacity:0; filter:grayscale(1)}}
+.floater{position:absolute; z-index:30; font-weight:900; font-size:26px; pointer-events:none;
+  text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.6); animation:floatUp 1.05s forwards}
+@keyframes floatUp{to{transform:translateY(-58px) scale(1.15); opacity:0}}
+/* ---------- hand & controls ---------- */
+#bottom{display:flex; align-items:flex-end; gap:16px}
+#hand{flex:1; display:flex; justify-content:center; align-items:flex-end; min-height:196px; padding-top:16px}
+#hand .card{margin:0 -13px; transform-origin:50% 115%; cursor:pointer}
+#hand .card:hover{transform:translateY(-34px) rotate(0deg) scale(1.09)!important; z-index:20; box-shadow:0 26px 44px rgba(0,0,0,.55)}
+#hand .card.selected{transform:translateY(-44px) rotate(0deg) scale(1.12)!important; z-index:21;
+  box-shadow:0 0 0 3.5px var(--gold),0 28px 48px rgba(0,0,0,.6)}
+#hand .card.unaffordable{filter:grayscale(.65) brightness(.78); cursor:not-allowed}
+#hand .card .key{position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); background:#122b2a; color:var(--gold);
+  border:1.5px solid var(--gold); border-radius:6px; font-size:11px; font-weight:800; padding:1px 7px; z-index:4}
+#controls{width:238px; flex:none; padding-bottom:8px}
+#energy{display:flex; align-items:center; gap:7px; margin-bottom:9px; font-weight:800; font-size:15px}
+.orb{width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.3)}
+.orb.full{background:radial-gradient(circle at 35% 30%,#fff3b0,#f2b544 60%,#c07f14); border-color:#ffe9a8; box-shadow:0 0 10px rgba(242,181,68,.75)}
+#endTurn{width:100%; padding:15px; border:none; border-radius:15px; cursor:pointer;
+  font-size:18px; font-weight:900; letter-spacing:1px; color:#4a2c00;
+  background:linear-gradient(180deg,#ffd97a,#f2b544 55%,#dd9420); box-shadow:0 10px 24px rgba(242,181,68,.4), inset 0 1px 0 #fff8;
+  transition:.15s}
+#endTurn:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 14px 30px rgba(242,181,68,.55)}
+#endTurn:disabled{filter:grayscale(.8) brightness(.7); cursor:wait}
+#hint{margin-top:9px; font-size:13px; line-height:1.45; color:#dff2e6; min-height:38px;
+  background:rgba(0,0,0,.28); border:1px solid rgba(255,246,227,.18); border-radius:11px; padding:8px 11px}
+#hint b{color:var(--gold)}
+/* ---------- overlays ---------- */
+.overlay{position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:24px;
+  background:radial-gradient(900px 560px at 50% 32%, rgba(242,181,68,.22), transparent 65%), rgba(4,22,21,.78);
+  backdrop-filter:blur(5px)}
+.hidden{display:none!important}
+.panel{max-width:880px; width:100%; text-align:center; animation:rise .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rise{from{transform:translateY(36px); opacity:0}}
+.gameTitle{font-family:Georgia,serif; font-size:clamp(56px,9vw,104px); letter-spacing:8px; line-height:1;
+  background:linear-gradient(180deg,#fff6da,#f2b544 58%,#ef6f9c); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 6px 22px rgba(0,0,0,.55))}
+.subtitle{font-size:17px; letter-spacing:5px; text-transform:uppercase; color:#cfe8da; margin:12px 0 6px}
+.blurb{max-width:640px; margin:14px auto 4px; font-size:16.5px; line-height:1.6; color:#eef7f0}
+.bigbtn{display:inline-block; margin:22px 8px 0; padding:16px 42px; border:none; border-radius:999px; cursor:pointer;
+  font-size:19px; font-weight:900; letter-spacing:1px; color:#4a2c00;
+  background:linear-gradient(180deg,#ffd97a,#f2b544 55%,#dd9420); box-shadow:0 14px 34px rgba(242,181,68,.45); transition:.15s}
+.bigbtn:hover{transform:translateY(-3px) scale(1.03)}
+.bigbtn.ghost{background:rgba(255,246,227,.1); color:var(--cream); border:1.5px solid rgba(255,246,227,.45); box-shadow:none}
+.titleCards{display:flex; justify-content:center; margin:26px 0 2px}
+.titleCards .card{margin:0 -16px}
+.titleCards .card:nth-child(1){transform:rotate(-9deg) translateY(12px)}
+.titleCards .card:nth-child(2){transform:translateY(-8px); z-index:2}
+.titleCards .card:nth-child(3){transform:rotate(9deg) translateY(12px)}
+.helpGrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; text-align:left; margin:22px auto 6px; max-width:760px}
+.helpGrid div{background:rgba(255,246,227,.08); border:1px solid rgba(255,246,227,.2); border-radius:15px; padding:14px 17px; font-size:14.5px; line-height:1.55}
+.helpGrid b{color:var(--gold)}
+.draftRow{display:flex; justify-content:center; gap:22px; margin:26px 0 6px; flex-wrap:wrap}
+.draftRow .card{cursor:pointer}
+.draftRow .card:hover{transform:translateY(-14px) scale(1.06); box-shadow:0 0 0 3.5px var(--gold),0 28px 48px rgba(0,0,0,.6)}
+.relic{width:190px; min-height:218px; border-radius:16px; padding:20px 16px; cursor:pointer; color:var(--ink);
+  background:linear-gradient(165deg,#fffaf0,#f3dfae); border:2.5px solid #d9b96a; box-shadow:var(--shadow); transition:.18s}
+.relic:hover{transform:translateY(-14px) scale(1.05); box-shadow:0 0 0 3.5px var(--gold),0 28px 48px rgba(0,0,0,.6)}
+.relic .ricon{font-size:56px}
+.relic h3{font-family:Georgia,serif; margin:10px 0 7px; font-size:18px}
+.relic p{font-size:13.5px; line-height:1.5; color:#3c4a44}
+.endEmoji{font-size:92px; filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
+.statsRow{display:flex; justify-content:center; gap:14px; margin-top:20px; flex-wrap:wrap}
+.statsRow .chip{font-size:15px; padding:9px 18px}
+#toast{position:fixed; left:50%; top:86px; transform:translateX(-50%) translateY(-16px); z-index:60;
+  background:rgba(10,38,36,.94); border:1.5px solid var(--gold); color:var(--cream); border-radius:999px;
+  padding:11px 26px; font-size:16px; font-weight:800; opacity:0; pointer-events:none; transition:.3s; box-shadow:var(--shadow)}
+#toast.show{opacity:1; transform:translateX(-50%)}
+@media (max-height:820px){ .card{height:196px} #hand{min-height:178px} .slot{min-height:118px} .portrait{width:60px;height:60px;font-size:32px} }
+</style>
+</head>
+<body>
+<div id="petals"></div>
+<div id="app">
+  <div id="topbar">
+    <div id="logo">PETALFALL<small>DUEL OF THE NINE ORCHARDS</small></div>
+    <div class="chip" id="stageChip">🌳 Orchard <b>1 / 3</b></div>
+    <div class="chip" id="roundChip">Round <b>1</b></div>
+    <div class="chip" id="seasonChip"><span id="seasonLabel">Spring</span><span id="seasonWheel"></span></div>
+    <div class="spacer"></div>
+    <button class="tbtn" id="soundBtn">🔊 Sound</button>
+    <button class="tbtn" id="helpBtn">❓ How to play</button>
+    <button class="tbtn" id="restartBtn">↻ Restart</button>
+  </div>
+
+  <div class="heroRow" id="enemyRow">
+    <div class="portrait enemy" id="enemyPortrait">🦊</div>
+    <div class="heroInfo">
+      <div class="heroName" id="enemyName">Bramble the Fox</div>
+      <div class="heroTitle" id="enemyTitle">Keeper of the First Orchard</div>
+      <div class="hpbar"><div class="hpfill enemy" id="enemyHpFill" style="width:100%"></div><div class="hptext" id="enemyHpText">20 / 20</div></div>
+    </div>
+    <div class="handBacks" id="enemyHand"></div>
+    <div class="deckInfo" id="enemyDeckInfo"></div>
+    <div id="log"></div>
+  </div>
+
+  <div id="board"></div>
+
+  <div class="heroRow" id="playerRow">
+    <div class="portrait" id="playerPortrait">🧑‍🌾</div>
+    <div class="heroInfo">
+      <div class="heroName">You, the Gardener</div>
+      <div class="heroTitle" id="relicLine">No relics yet — win an orchard to earn one</div>
+      <div class="hpbar"><div class="hpfill" id="playerHpFill" style="width:100%"></div><div class="hptext" id="playerHpText">24 / 24</div></div>
+    </div>
+    <div class="deckInfo" id="playerDeckInfo"></div>
+    <div class="spacer"></div>
+    <div class="deckInfo" style="text-align:right">Keys <b>1–7</b> pick a card · <b>← →</b> lane · <b>Enter</b> plant · <b>Space</b> end turn</div>
+  </div>
+
+  <div id="bottom">
+    <div id="hand"></div>
+    <div id="controls">
+      <div id="energy"></div>
+      <button id="endTurn">End Turn ⏭</button>
+      <div id="hint"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="overlay" id="titleScreen">
+  <div class="panel">
+    <div class="gameTitle">PETALFALL</div>
+    <div class="subtitle">Duel of the Nine Orchards</div>
+    <p class="blurb">Three rival keepers guard the orchards. Plant your creatures across <b>three garden lanes</b>,
+      ride the turning <b>seasons</b>, draft new cards and relics after every victory — and bring the last keeper's
+      life total to zero before yours withers.</p>
+    <div class="titleCards" id="titleCards"></div>
+    <button class="bigbtn" id="startBtn">🌸 Begin the Campaign</button>
+    <button class="bigbtn ghost" id="titleHelpBtn">How to play</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="helpScreen">
+  <div class="panel">
+    <div class="gameTitle" style="font-size:52px">How to Play</div>
+    <div class="helpGrid">
+      <div><b>🌱 Plant.</b> Click a card in your hand (or press 1–7), then click a glowing lane. Cards cost ☀️ sunlight; your sunlight refills and grows by 1 every round.</div>
+      <div><b>⚔️ Battle.</b> When you end your turn, each of your creatures strikes the creature opposite it — or the keeper behind it if the lane is empty. The defender strikes back, then the keeper plants and attacks in turn.</div>
+      <div><b>🍂 Seasons.</b> The season turns every round: Spring 🌸, Summer ☀️, Autumn 🍂, Winter ❄️. Creatures of the season's suit strike for <b>+1</b>. Time your planting!</div>
+      <div><b>✨ Keywords.</b> <b>Swift</b> strikes the turn it's planted · <b>Grow</b> +1 attack each of your turns · <b>Ward</b> blocks the first damage · <b>Thorns</b> reflects 1 · <b>Splash</b> also hits neighbouring lanes · <b>Root</b> stops a creature striking once.</div>
+      <div><b>🏆 Campaign.</b> Beat all three keepers. After each win, draft 1 of 3 new cards or a relic, and heal a little. Your life total carries between orchards — spend it wisely.</div>
+      <div><b>⌨️ Keyboard.</b> 1–7 select a card, ←/→ choose a lane, Enter plants it, Space ends your turn, H opens this help.</div>
+    </div>
+    <button class="bigbtn" id="helpCloseBtn">Back to the garden</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="draftScreen">
+  <div class="panel">
+    <div class="endEmoji" id="draftEmoji">🏆</div>
+    <div class="gameTitle" style="font-size:54px" id="draftTitle">Orchard Won!</div>
+    <p class="blurb" id="draftText"></p>
+    <div class="draftRow" id="draftRow"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="panel">
+    <div class="endEmoji" id="endEmoji">👑</div>
+    <div class="gameTitle" style="font-size:64px" id="endTitle">Victory!</div>
+    <p class="blurb" id="endText"></p>
+    <div class="statsRow" id="endStats"></div>
+    <button class="bigbtn" id="againBtn">🌸 Play Again</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+const SUITS = {
+  bloom:{icon:"🌸", name:"Bloom",  season:"Spring", color:"#ef6f9c", bg:"linear-gradient(150deg,#ffd9e8,#f7a8c4)"},
+  sun:  {icon:"☀️", name:"Sun",    season:"Summer", color:"#e8a020", bg:"linear-gradient(150deg,#ffedb5,#f7cd6b)"},
+  root: {icon:"🍂", name:"Root",   season:"Autumn", color:"#b06a2c", bg:"linear-gradient(150deg,#f3ddba,#dfae72)"},
+  frost:{icon:"❄️", name:"Frost",  season:"Winter", color:"#4a90c4", bg:"linear-gradient(150deg,#d6ecfa,#93c6e8)"},
+};
+const SEASONS = ["bloom","sun","root","frost"];
+/* id, name, suit, cost, atk, hp, icon, keywords, text, onPlay */
+const CARDS = [
+ ["sprout","Petal Sprout","bloom",1,2,1,"🌱","","A brave first leaf.",null],
+ ["bee","Pollen Bee","bloom",1,2,2,"🐝","Swift","Swift. Strikes the turn it is planted.",null],
+ ["tulip","Trumpet Tulip","bloom",2,3,3,"🌷","","Its fanfare wakes the whole row.",null],
+ ["rose","Duelist Rose","bloom",3,4,3,"🌹","Thorns","Thorns 1. Beauty with a point.",null],
+ ["orchid","Moon Orchid","bloom",3,2,5,"🪷","","On play: heal your hero 3.",{heal:3}],
+ ["lotus","Empress Lotus","bloom",5,5,7,"👑","Ward","Ward. On play: draw a card.",{draw:1}],
+ ["cub","Sun Cub","sun",1,3,1,"🦁","","All courage, no patience.",null],
+ ["finch","Ember Finch","sun",2,3,2,"🐦","Swift","Swift. A spark with wings.",null],
+ ["stag","Solar Stag","sun",4,5,4,"🦌","","On play: deal 2 to the enemy hero.",{face:2}],
+ ["phoenix","Dawn Phoenix","sun",6,7,6,"🔥","Splash","Splash. Its fire spills into neighbouring lanes.",null],
+ ["moth","Lantern Moth","sun",2,2,3,"🦋","","On play: draw a card.",{draw:1}],
+ ["tortoise","Kiln Tortoise","sun",3,2,7,"🐢","Ward","Ward. Slow, warm, immovable.",null],
+ ["mole","Root Mole","root",1,1,3,"🦫","Grow","Grow. +1 attack at the start of your turns.",null],
+ ["boar","Bramble Boar","root",2,3,3,"🐗","Thorns","Thorns 1. Charges first, asks later.",null],
+ ["oak","Old Man Oak","root",4,3,8,"🌳","Grow","Grow. Older than the orchard walls.",null],
+ ["foxglove","Foxglove Witch","root",3,4,3,"🧙","","On play: Root the creature opposite (it skips its next strike).",{root:true}],
+ ["bear","Honey Bear","root",5,6,6,"🐻","","On play: heal your hero 4.",{heal:4}],
+ ["snail","Amber Snail","root",2,1,6,"🐌","Ward","Ward. In no hurry whatsoever.",null],
+ ["hare","Frost Hare","frost",1,2,2,"🐰","Swift","Swift. Gone before the snow settles.",null],
+ ["owl","Glacier Owl","frost",3,3,4,"🦉","","On play: draw a card.",{draw:1}],
+ ["wolf","Winter Wolf","frost",4,5,5,"🐺","","Hunts best in a whiteout.",null],
+ ["golem","Rime Golem","frost",5,4,9,"⛄","Ward","Ward. Carved from the first frost.",null],
+ ["sprite","Snow Sprite","frost",2,2,2,"🧚","","On play: Root the creature opposite.",{root:true}],
+ ["whale","Cloud Whale","frost",7,8,8,"🐋","Splash","Splash. It rains wherever it swims.",null],
+ ["cat","Orchard Cat","bloom",2,3,2,"🐱","Swift","Swift. Owns every wall it sits on.",null],
+ ["frog","Pond Prince","root",2,2,4,"🐸","","On play: heal your hero 2.",{heal:2}],
+ ["crane","Paper Crane","frost",3,4,3,"🕊️","Swift","Swift. Folded from a love letter.",null],
+ ["dragon","Pollen Dragon","bloom",7,8,7,"🐲","Splash","Splash. Sneezes in full bloom.",null],
+ ["badger","Ember Badger","sun",3,4,4,"🦡","Thorns","Thorns 1. Do not poke.",null],
+ ["yeti","Little Yeti","frost",4,4,6,"🦍","Grow","Grow. Still growing into its feet.",null],
+];
+const CARD = {}; CARDS.forEach(c=>CARD[c[0]]={id:c[0],name:c[1],suit:c[2],cost:c[3],atk:c[4],hp:c[5],icon:c[6],kw:c[7],text:c[8],onPlay:c[9]});
+const PLAYER_DECK = ["sprout","bee","cub","hare","tulip","finch","boar","cat","moth","snail","rose","orchid","tortoise","foxglove","owl","stag","oak","wolf","lotus","bear","golem","phoenix"];
+const KEEPERS = [
+ {name:"Bramble the Fox", title:"Keeper of the First Orchard", face:"🦊", hp:18, skill:0,
+  deck:["sprout","cub","mole","boar","tulip","finch","snail","cat","rose","tortoise","frog","owl","boar","stag","oak","bee","hare","moth","wolf","bear"]},
+ {name:"Madame Frostine", title:"Keeper of the Second Orchard", face:"🦉", hp:23, skill:1,
+  deck:["hare","sprite","bee","finch","owl","crane","moth","tulip","wolf","foxglove","yeti","golem","cat","stag","orchid","badger","snail","rose","phoenix","whale"]},
+ {name:"The Pollen King", title:"Sovereign of the Ninth Orchard", face:"🐲", hp:28, skill:2,
+  deck:["bee","cub","hare","cat","finch","crane","rose","badger","stag","wolf","foxglove","oak","yeti","lotus","bear","golem","phoenix","dragon","whale","orchid"]},
+];
+const RELICS = [
+ {icon:"🍯", name:"Honey Jar", text:"Heal 8 life right now, and +1 maximum life.", apply:s=>{s.player.maxHp+=1; healHero("player",8);}},
+ {icon:"☀️", name:"Pocket Sun", text:"Start every battle with +1 sunlight.", apply:s=>{s.bonusEnergy+=1;}},
+ {icon:"🌰", name:"Golden Acorn", text:"Your creatures have +1 health.", apply:s=>{s.creatureHpBonus+=1;}},
+ {icon:"🪶", name:"Swift Feather", text:"Draw an extra card at the start of each battle.", apply:s=>{s.bonusDraw+=1;}},
+ {icon:"🌹", name:"Thorn Crown", text:"Whenever an enemy creature strikes your hero, it takes 1 damage.", apply:s=>{s.thornCrown=true;}},
+ {icon:"🧺", name:"Harvest Basket", text:"Heal 4 life after every round.", apply:s=>{s.roundHeal+=4;}},
+];
+const LANES = ["West Row","Heart Row","East Row"];
+
+/* ============================== STATE ============================== */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+let uid = 1;
+let S = null;
+let soundOn = true, audioCtx = null;
+function beep(freq, dur=0.09, type="sine", vol=0.05){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function newCampaign(){
+  S = {
+    stage:0, round:1, season:0, phase:"title", busy:false, selected:-1, laneCursor:1,
+    player:{hp:24, maxHp:24, deck:[], hand:[], discard:[], energy:0, maxEnergy:0},
+    enemy:{hp:20, maxHp:20, deck:[], hand:[], discard:[], energy:0, maxEnergy:0},
+    board:{player:[null,null,null], enemy:[null,null,null]},
+    playerDeckList:[...PLAYER_DECK], relics:[], bonusEnergy:0, bonusDraw:0,
+    creatureHpBonus:0, thornCrown:false, roundHeal:0,
+    stats:{played:0, damage:0, wins:0, rounds:0},
+  };
+}
+function makeCreature(cardId, owner){
+  const c = CARD[cardId];
+  return {uid:uid++, cardId, owner, atk:c.atk, hp:c.hp + (owner==="player"?S.creatureHpBonus:0),
+          maxHp:c.hp + (owner==="player"?S.creatureHpBonus:0),
+          sick:!c.kw.includes("Swift"), ward:c.kw.includes("Ward"), rooted:false, justPlayed:true};
+}
+function startBattle(keepHp){
+  const k = KEEPERS[S.stage];
+  S.round = 1; S.season = Math.floor(Math.random()*4); S.selected = -1; S.phase = "player"; S.busy = false;
+  S.board = {player:[null,null,null], enemy:[null,null,null]};
+  S.player.deck = shuffle([...S.playerDeckList]); S.player.hand = []; S.player.discard = [];
+  if(!keepHp){ S.player.hp = S.player.maxHp; }
+  S.enemy = {hp:k.hp, maxHp:k.hp, deck:shuffle([...k.deck]), hand:[], discard:[], energy:0, maxEnergy:0};
+  drawCards("player", 5 + S.bonusDraw); drawCards("enemy", 5);
+  S.player.maxEnergy = 2 + S.bonusEnergy; S.player.energy = S.player.maxEnergy;
+  S.enemy.maxEnergy = 2; S.enemy.energy = 2;
+  $("log").innerHTML = "";
+  log(`🌳 <b>${k.name}</b> guards Orchard ${S.stage+1}. ${SUITS[SEASONS[S.season]].season} favours ${SUITS[SEASONS[S.season]].icon} ${SUITS[SEASONS[S.season]].name}.`);
+  render();
+  toast(`${k.face} ${k.name} — Orchard ${S.stage+1} of 3`);
+}
+function drawCards(who, n){
+  const p = S[who];
+  for(let i=0;i<n;i++){
+    if(p.deck.length===0){ p.hp -= 1; log(`🥀 ${who==="player"?"You are":"The keeper is"} out of cards and withers for 1.`); continue; }
+    if(p.hand.length>=7){ p.discard.push(p.deck.pop()); continue; }
+    p.hand.push(p.deck.pop());
+  }
+}
+function healHero(who, n){ const p=S[who]; p.hp=Math.min(p.maxHp, p.hp+n); }
+function seasonSuit(){ return SEASONS[S.season]; }
+function effAtk(cr){ return cr.atk + (CARD[cr.cardId].suit===seasonSuit() ? 1 : 0); }
+function log(html){
+  const d=document.createElement("div"); d.innerHTML=html;
+  const box=$("log"); box.appendChild(d);
+  while(box.children.length>5) box.removeChild(box.firstChild);
+}
+let toastTimer=null;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 2400);
+}
+
+/* ============================== RENDER ============================== */
+function cardHTML(cardId, opts={}){
+  const c = CARD[cardId], suit = SUITS[c.suit];
+  const atk = opts.creature ? effAtk(opts.creature) : c.atk;
+  const hp  = opts.creature ? opts.creature.hp : c.hp + (opts.owner==="player"?S.creatureHpBonus:0);
+  const classes = ["card"];
+  if(opts.mini) classes.push("mini");
+  if(opts.creature && opts.creature.sick) classes.push("sick");
+  if(opts.creature && opts.creature.ward) classes.push("warded");
+  if(opts.creature && opts.creature.rooted) classes.push("rooted");
+  if(opts.extra) classes.push(opts.extra);
+  return `<div class="${classes.join(" ")}" ${opts.attrs||""} style="border-color:${suit.color}">
+    <div class="cost">${c.cost}</div><div class="suit" title="${suit.name}">${suit.icon}</div>
+    <h3>${c.name}</h3>
+    <div class="art" style="background:${suit.bg}">${c.icon}</div>
+    <div class="kw" style="color:${suit.color}">${suit.name}${c.kw?" · "+c.kw:""}</div>
+    <div class="text">${c.text}</div>
+    <div class="stats"><div class="stat atk ${opts.creature&&atk>c.atk?"buffed":""}" title="Attack">${atk}</div>
+    <div class="stat hp ${opts.creature&&hp<opts.creature.maxHp?"":""}" title="Health">${hp}</div></div>
+    ${opts.key?`<div class="key">${opts.key}</div>`:""}
+  </div>`;
+}
+function render(){
+  if(!S) return;
+  const k = KEEPERS[S.stage];
+  $("stageChip").innerHTML = `🌳 Orchard <b>${S.stage+1} / 3</b>`;
+  $("roundChip").innerHTML = `Round <b>${S.round}</b>`;
+  const ss = SUITS[seasonSuit()];
+  $("seasonLabel").textContent = `${ss.season} · ${ss.icon} ${ss.name} +1`;
+  $("seasonWheel").innerHTML = SEASONS.map((s,i)=>`<span class="${i===S.season?"on":""}" title="${SUITS[s].season}">${SUITS[s].icon}</span>`).join("");
+  $("enemyPortrait").textContent = k.face;
+  $("enemyName").textContent = k.name;
+  $("enemyTitle").textContent = k.title;
+  $("enemyHpFill").style.width = Math.max(0, S.enemy.hp/S.enemy.maxHp*100)+"%";
+  $("enemyHpText").textContent = `❤️ ${Math.max(0,S.enemy.hp)} / ${S.enemy.maxHp}`;
+  $("playerHpFill").style.width = Math.max(0, S.player.hp/S.player.maxHp*100)+"%";
+  $("playerHpText").textContent = `❤️ ${Math.max(0,S.player.hp)} / ${S.player.maxHp}`;
+  $("relicLine").textContent = S.relics.length ? "Relics: "+S.relics.map(r=>r.icon+" "+r.name).join(" · ") : "No relics yet — win an orchard to earn one";
+  $("enemyHand").innerHTML = S.enemy.hand.map(()=>`<div class="back">🌸</div>`).join("");
+  $("enemyDeckInfo").innerHTML = `Hand <b>${S.enemy.hand.length}</b><br>Deck <b>${S.enemy.deck.length}</b> · ☀️ <b>${S.enemy.energy}</b>`;
+  $("playerDeckInfo").innerHTML = `Deck <b>${S.player.deck.length}</b> · Discard <b>${S.player.discard.length}</b><br>Cards in deck <b>${S.playerDeckList.length}</b>`;
+  /* board */
+  const selCard = S.selected>=0 ? CARD[S.player.hand[S.selected]] : null;
+  $("board").innerHTML = LANES.map((name,lane)=>{
+    const foe = S.board.enemy[lane], mine = S.board.player[lane];
+    const targetable = selCard && !mine && S.phase==="player" && !S.busy && S.player.energy>=selCard.cost;
+    return `<div class="lane">
+      <div class="laneName">${lane===1?"✦ ":""}<b>${name}</b>${lane===1?" ✦":""}</div>
+      <div class="slot foe" data-slot="enemy-${lane}">${foe?cardHTML(foe.cardId,{mini:true,creature:foe,owner:"enemy",attrs:`data-cr="${foe.uid}"`}):`<div class="ghost">${KEEPERS[S.stage].face}</div>`}</div>
+      <div class="vs">⚔</div>
+      <div class="slot ${targetable?"targetable":""}" data-slot="player-${lane}" data-lane="${lane}">${mine?cardHTML(mine.cardId,{mini:true,creature:mine,owner:"player",attrs:`data-cr="${mine.uid}"`}):`<div class="ghost">🌱</div>`}</div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("[data-lane]").forEach(el=>{
+    el.addEventListener("click",()=>{ S.laneCursor=+el.dataset.lane; tryPlaySelected(+el.dataset.lane); });
+  });
+  /* hand */
+  const n = S.player.hand.length;
+  $("hand").innerHTML = S.player.hand.map((id,i)=>{
+    const c = CARD[id];
+    const rot = (i-(n-1)/2)*4.2, lift = Math.abs(i-(n-1)/2)*7;
+    const cls = [i===S.selected?"selected":"", c.cost>S.player.energy?"unaffordable":""].join(" ");
+    return cardHTML(id,{owner:"player",key:i+1,extra:cls,
+      attrs:`data-hand="${i}" style="transform:rotate(${rot}deg) translateY(${lift}px)"`});
+  }).join("") || `<div style="color:#cfe8da;font-size:15px;padding-bottom:70px">Your hand is empty — end your turn to draw.</div>`;
+  document.querySelectorAll("[data-hand]").forEach(el=>{
+    el.addEventListener("click",()=>selectCard(+el.dataset.hand));
+  });
+  /* energy + controls */
+  let orbs=""; for(let i=0;i<S.player.maxEnergy;i++) orbs+=`<div class="orb ${i<S.player.energy?"full":""}"></div>`;
+  $("energy").innerHTML = `☀️ ${S.player.energy}/${S.player.maxEnergy} ${orbs}`;
+  $("endTurn").disabled = S.phase!=="player" || S.busy;
+  $("endTurn").textContent = S.phase==="player" ? "End Turn ⏭" : "Keeper's turn…";
+  $("hint").innerHTML = hintText();
+}
+function hintText(){
+  if(S.phase!=="player") return "The keeper is tending their side of the garden…";
+  if(S.selected>=0){
+    const c=CARD[S.player.hand[S.selected]];
+    if(c.cost>S.player.energy) return `Not enough sunlight for <b>${c.name}</b> (needs ☀️${c.cost}). Pick another card or end your turn.`;
+    return `Plant <b>${c.name}</b> in a glowing lane. Empty lanes let it strike the keeper directly next turn${c.kw.includes("Swift")?" — Swift strikes <b>this</b> turn":""}.`;
+  }
+  const playable = S.player.hand.some(id=>CARD[id].cost<=S.player.energy && S.board.player.some(s=>!s));
+  if(S.round===1 && S.stats.played===0) return "Welcome, Gardener! Click a card below, then a glowing lane to plant it. <b>Swift</b> cards strike immediately.";
+  if(playable) return `It's ${SUITS[seasonSuit()].season}: ${SUITS[seasonSuit()].icon} <b>${SUITS[seasonSuit()].name}</b> creatures strike for +1. Plant a card or end your turn.`;
+  return "Nothing left to plant. Press <b>End Turn</b> and watch your garden strike!";
+}
+function floater(slotEl, text, color){
+  if(!slotEl) return;
+  const f=document.createElement("div"); f.className="floater"; f.textContent=text; f.style.color=color;
+  f.style.left="50%"; f.style.top="34%"; slotEl.appendChild(f); setTimeout(()=>f.remove(),1100);
+}
+function slotEl(who,lane){ return document.querySelector(`[data-slot="${who}-${lane}"]`); }
+function creatureEl(cr){ return document.querySelector(`[data-cr="${cr.uid}"]`); }
+
+/* ============================== GAMEPLAY ============================== */
+function selectCard(i){
+  if(S.phase!=="player"||S.busy) return;
+  S.selected = (S.selected===i)?-1:i;
+  beep(S.selected>=0?660:440, .06);
+  render();
+}
+function tryPlaySelected(lane){
+  if(S.selected<0||S.phase!=="player"||S.busy) return;
+  const id=S.player.hand[S.selected], c=CARD[id];
+  if(c.cost>S.player.energy){ toast(`☀️ Not enough sunlight for ${c.name}`); beep(180,.15,"square"); return; }
+  if(S.board.player[lane]){ toast("🌱 That lane is already planted"); return; }
+  S.player.hand.splice(S.selected,1); S.selected=-1;
+  S.player.energy-=c.cost; S.stats.played++;
+  playCreature("player", id, lane);
+  render();
+  const el=creatureEl(S.board.player[lane]); if(el) el.classList.add("pop");
+}
+function playCreature(who, cardId, lane){
+  const c=CARD[cardId], cr=makeCreature(cardId,who);
+  S.board[who][lane]=cr;
+  beep(who==="player"?520:380,.1,"triangle",.06);
+  log(`${who==="player"?"🌱 You plant":"🌿 "+KEEPERS[S.stage].name+" plants"} <b>${c.name}</b> in the ${LANES[lane]}.`);
+  const fx=c.onPlay, foe=who==="player"?"enemy":"player";
+  if(fx){
+    if(fx.heal){ healHero(who,fx.heal); floater(slotEl(who,lane),"+"+fx.heal+" ❤️","#8ff0b3"); }
+    if(fx.draw){ drawCards(who,fx.draw); }
+    if(fx.face){ damageHero(foe,fx.face); }
+    if(fx.root){ const t=S.board[foe][lane]; if(t){ t.rooted=true; log(`🌿 <b>${CARD[t.cardId].name}</b> is Rooted and will skip its next strike.`);} }
+  }
+  return cr;
+}
+function damageHero(who, n){
+  if(n<=0) return;
+  S[who].hp-=n;
+  if(who==="enemy") S.stats.damage+=n;
+  const row=$(who==="player"?"playerRow":"enemyRow");
+  row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+  beep(140,.18,"sawtooth",.05);
+}
+function damageCreature(who, lane, n){
+  const cr=S.board[who][lane]; if(!cr||n<=0) return false;
+  if(cr.ward){ cr.ward=false; floater(slotEl(who,lane),"🛡 WARD","#bfe3ff"); log(`🛡 <b>${CARD[cr.cardId].name}</b>'s Ward absorbs the blow.`); return false; }
+  cr.hp-=n; floater(slotEl(who,lane),"-"+n,"#ffb59d");
+  return cr.hp<=0;
+}
+async function cleanupDead(){
+  let any=false;
+  for(const who of ["player","enemy"]) for(let lane=0;lane<3;lane++){
+    const cr=S.board[who][lane];
+    if(cr&&cr.hp<=0){
+      any=true;
+      const el=creatureEl(cr); if(el) el.classList.add("dying");
+      log(`🍂 <b>${CARD[cr.cardId].name}</b> withers away.`);
+      S[who].discard.push(cr.cardId); S.board[who][lane]=null;
+    }
+  }
+  if(any){ beep(220,.25,"triangle",.05); await sleep(480); render(); }
+}
+async function strikePhase(who){
+  const foe = who==="player"?"enemy":"player";
+  for(let lane=0;lane<3;lane++){
+    if(S.enemy.hp<=0||S.player.hp<=0) return;
+    const cr=S.board[who][lane]; if(!cr) continue;
+    if(cr.rooted){ cr.rooted=false; log(`🌿 <b>${CARD[cr.cardId].name}</b> is rooted and cannot strike.`); render(); await sleep(420); continue; }
+    if(cr.sick) continue;
+    const el=creatureEl(cr);
+    if(el) el.classList.add(who==="player"?"lungeUp":"lungeDown");
+    beep(who==="player"?740:300,.09,"square",.035);
+    await sleep(300);
+    const atk=effAtk(cr), target=S.board[foe][lane];
+    if(target){
+      const died=damageCreature(foe,lane,atk);
+      log(`⚔️ <b>${CARD[cr.cardId].name}</b> strikes <b>${CARD[target.cardId].name}</b> for ${atk}.`);
+      if(CARD[cr.cardId].kw.includes("Splash")){
+        for(const nl of [lane-1,lane+1]) if(nl>=0&&nl<3&&S.board[foe][nl]) damageCreature(foe,nl,1);
+      }
+      if(!died){
+        damageCreature(who,lane,effAtk(target));
+        log(`↩️ <b>${CARD[target.cardId].name}</b> strikes back for ${effAtk(target)}.`);
+        if(CARD[target.cardId].kw.includes("Thorns")){
+          damageCreature(who,lane,1); log(`🌹 Thorns bite for 1 more.`);
+        }
+      }
+      render(); await cleanupDead();
+    }else{
+      damageHero(foe,atk);
+      log(`💥 <b>${CARD[cr.cardId].name}</b> strikes ${foe==="enemy"?KEEPERS[S.stage].name:"you"} directly for ${atk}!`);
+      if(who==="enemy"&&S.thornCrown){ damageCreature("enemy",lane,1); log(`👑 Your Thorn Crown pricks it for 1.`); }
+      render(); await cleanupDead();
+    }
+    await sleep(330);
+  }
+}
+function checkEnd(){
+  if(S.enemy.hp<=0){ onBattleWon(); return true; }
+  if(S.player.hp<=0){ onBattleLost(); return true; }
+  return false;
+}
+async function endTurn(){
+  if(S.phase!=="player"||S.busy) return;
+  S.busy=true; S.selected=-1; S.phase="combat"; render();
+  await strikePhase("player");
+  if(checkEnd()) return;
+  S.phase="enemy"; render();
+  await sleep(650);
+  await aiTurn();
+  if(checkEnd()) return;
+  await strikePhase("enemy");
+  if(checkEnd()) return;
+  /* new round */
+  S.round++; S.stats.rounds++;
+  S.season=(S.season+1)%4;
+  if(S.roundHeal) healHero("player",S.roundHeal);
+  for(const who of ["player","enemy"]){
+    const p=S[who];
+    p.maxEnergy=Math.min(8,p.maxEnergy+1); p.energy=p.maxEnergy;
+    drawCards(who,1);
+    for(const cr of S.board[who]) if(cr){
+      cr.sick=false; cr.justPlayed=false;
+      if(CARD[cr.cardId].kw.includes("Grow")&&who==="player") cr.atk+=1;
+      if(CARD[cr.cardId].kw.includes("Grow")&&who==="enemy") cr.atk+=1;
+    }
+  }
+  S.phase="player"; S.busy=false;
+  const ss=SUITS[seasonSuit()];
+  log(`🍂 Round ${S.round} — ${ss.season} arrives. ${ss.icon} ${ss.name} creatures strike for +1.`);
+  toast(`${ss.icon} ${ss.season} — ${ss.name} +1 attack`);
+  beep(880,.12,"sine",.05);
+  render();
+  if(checkEnd()) return;
+}
+/* ---------- AI ---------- */
+function aiScorePlay(cardId, lane){
+  const c=CARD[cardId], k=KEEPERS[S.stage];
+  let score=c.atk*2+c.hp+c.cost*0.6;
+  if(c.suit===seasonSuit()) score+=2;
+  if(c.kw.includes("Swift")) score+=2.5;
+  if(c.kw.includes("Ward")) score+=1.5;
+  if(c.kw.includes("Grow")) score+=1.5;
+  if(c.onPlay&&c.onPlay.face) score+=c.onPlay.face*2;
+  if(c.onPlay&&c.onPlay.heal&&S.enemy.hp<k.hp*0.5) score+=3;
+  const mine=S.board.player[lane], theirs=S.board.enemy[lane];
+  if(!theirs&&mine){ /* blocking */
+    score+=mine.atk*1.6;
+    if(S.enemy.hp<=effAtk(mine)+2) score+=14; /* desperate block */
+    if(c.hp>effAtk(mine)) score+=2;
+  }
+  if(!mine) score+=2; /* open lane = face damage */
+  if(k.skill===0) score+=Math.random()*5;
+  if(k.skill===1) score+=Math.random()*2.5;
+  return score;
+}
+async function aiTurn(){
+  /* grow etc handled at round start; AI spends energy greedily */
+  let guard=0;
+  while(guard++<8){
+    let best=null;
+    S.enemy.hand.forEach((id,hi)=>{
+      const c=CARD[id]; if(c.cost>S.enemy.energy) return;
+      for(let lane=0;lane<3;lane++){
+        if(S.board.enemy[lane]) continue;
+        const sc=aiScorePlay(id,lane);
+        if(!best||sc>best.sc) best={hi,lane,sc,id};
+      }
+    });
+    if(!best) break;
+    S.enemy.hand.splice(best.hi,1);
+    S.enemy.energy-=CARD[best.id].cost;
+    playCreature("enemy",best.id,best.lane);
+    render();
+    const el=creatureEl(S.board.enemy[best.lane]); if(el) el.classList.add("pop");
+    await sleep(620);
+    if(checkEnd()) return;
+  }
+}
+/* ---------- campaign flow ---------- */
+function onBattleWon(){
+  S.busy=false; S.phase="draft"; S.stats.wins++;
+  beep(660,.15); setTimeout(()=>beep(880,.15),140); setTimeout(()=>beep(1180,.25),300);
+  render();
+  if(S.stage>=2){ showEnd(true); return; }
+  const healAmt=6; healHero("player",healAmt);
+  $("draftEmoji").textContent="🏆";
+  $("draftTitle").textContent=`Orchard ${S.stage+1} Won!`;
+  $("draftText").innerHTML=`<b>${KEEPERS[S.stage].name}</b> bows and opens the gate. You rest and heal <b>${healAmt} ❤️</b> (now ${S.player.hp}/${S.player.maxHp}). Choose one reward before facing <b>${KEEPERS[S.stage+1].name}</b>:`;
+  const pool=shuffle(CARDS.map(c=>c[0]).filter(id=>CARD[id].cost>=3));
+  const offers=[{type:"card",id:pool[0]},{type:"card",id:pool[1]},
+                {type:"relic",relic:RELICS[Math.floor(Math.random()*RELICS.length)]}];
+  $("draftRow").innerHTML=offers.map((o,i)=> o.type==="card"
+    ? cardHTML(o.id,{owner:"player",attrs:`data-draft="${i}"`})
+    : `<div class="relic" data-draft="${i}"><div class="ricon">${o.relic.icon}</div><h3>${o.relic.name}</h3><p>${o.relic.text}</p></div>`
+  ).join("");
+  document.querySelectorAll("[data-draft]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const o=offers[+el.dataset.draft];
+      if(o.type==="card"){ S.playerDeckList.push(o.id); toast(`🃏 ${CARD[o.id].name} added to your deck`); }
+      else { S.relics.push(o.relic); o.relic.apply(S); toast(`${o.relic.icon} Relic gained: ${o.relic.name}`); }
+      $("draftScreen").classList.add("hidden");
+      S.stage++; startBattle(true);
+    });
+  });
+  setTimeout(()=>$("draftScreen").classList.remove("hidden"),650);
+}
+function onBattleLost(){
+  S.busy=false; S.phase="over"; render();
+  beep(220,.4,"sawtooth",.05);
+  setTimeout(()=>showEnd(false),700);
+}
+function showEnd(won){
+  S.phase="over";
+  $("endEmoji").textContent=won?"👑":"🥀";
+  $("endTitle").textContent=won?"Victory!":"The Garden Withers";
+  $("endText").innerHTML=won
+    ? "The Pollen King kneels among his own petals. All three orchards — and the ninth beyond them — bloom under your care, Gardener."
+    : `<b>${KEEPERS[S.stage].name}</b> keeps Orchard ${S.stage+1}… this time. Every gardener loses a season; plant again.`;
+  $("endStats").innerHTML=`
+    <div class="chip">🌳 Orchards won <b>${S.stats.wins} / 3</b></div>
+    <div class="chip">🃏 Cards planted <b>${S.stats.played}</b></div>
+    <div class="chip">💥 Damage dealt <b>${S.stats.damage}</b></div>
+    <div class="chip">🍂 Rounds played <b>${S.stats.rounds+1}</b></div>
+    <div class="chip">❤️ Life left <b>${Math.max(0,S.player.hp)}</b></div>`;
+  $("draftScreen").classList.add("hidden");
+  $("endScreen").classList.remove("hidden");
+  render();
+}
+function startCampaign(){
+  newCampaign();
+  $("titleScreen").classList.add("hidden");
+  $("endScreen").classList.add("hidden");
+  $("draftScreen").classList.add("hidden");
+  startBattle(false);
+}
+
+/* ============================== INIT / EVENTS ============================== */
+function makePetals(){
+  const box=$("petals"), colors=["#f7a8c4","#ffd97a","#a8e6c3","#f2b544","#ef6f9c"];
+  for(let i=0;i<26;i++){
+    const p=document.createElement("div"); p.className="petal";
+    const s=7+Math.random()*11;
+    p.style.width=s+"px"; p.style.height=s+"px";
+    p.style.left=Math.random()*100+"vw";
+    p.style.background=colors[i%colors.length];
+    p.style.animationDuration=(9+Math.random()*11)+"s";
+    p.style.animationDelay=(-Math.random()*14)+"s";
+    box.appendChild(p);
+  }
+}
+function init(){
+  newCampaign();
+  makePetals();
+  $("titleCards").innerHTML=["dragon","lotus","phoenix"].map(id=>cardHTML(id,{owner:"player"})).join("");
+  /* a lively board behind the title screen */
+  S.player.hand=["rose","bee","stag","owl","tulip"];
+  S.enemy.hand=["boar","finch","snail","cat"];
+  S.player.maxEnergy=4; S.player.energy=4; S.enemy.energy=3;
+  S.player.deck=shuffle([...PLAYER_DECK]); S.enemy.deck=shuffle([...KEEPERS[0].deck]);
+  S.board.player[0]=makeCreature("tulip","player"); S.board.player[0].sick=false;
+  S.board.player[2]=makeCreature("rose","player");  S.board.player[2].sick=false;
+  S.board.enemy[0]=makeCreature("boar","enemy");   S.board.enemy[0].sick=false;
+  S.board.enemy[1]=makeCreature("owl","enemy");    S.board.enemy[1].sick=false;
+  render();
+  $("startBtn").addEventListener("click",startCampaign);
+  $("againBtn").addEventListener("click",startCampaign);
+  $("restartBtn").addEventListener("click",()=>{ if(confirm("Restart the campaign from Orchard 1?")) startCampaign(); });
+  $("endTurn").addEventListener("click",endTurn);
+  $("helpBtn").addEventListener("click",()=>$("helpScreen").classList.remove("hidden"));
+  $("titleHelpBtn").addEventListener("click",()=>$("helpScreen").classList.remove("hidden"));
+  $("helpCloseBtn").addEventListener("click",()=>$("helpScreen").classList.add("hidden"));
+  $("soundBtn").addEventListener("click",()=>{
+    soundOn=!soundOn; $("soundBtn").textContent=soundOn?"🔊 Sound":"🔇 Muted";
+    if(soundOn) beep(760,.08);
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key>="1"&&e.key<="7"){ selectCard(+e.key-1); }
+    else if(e.key==="ArrowLeft"){ S.laneCursor=Math.max(0,S.laneCursor-1); toast("Lane: "+LANES[S.laneCursor]); }
+    else if(e.key==="ArrowRight"){ S.laneCursor=Math.min(2,S.laneCursor+1); toast("Lane: "+LANES[S.laneCursor]); }
+    else if(e.key==="Enter"){ tryPlaySelected(S.laneCursor); }
+    else if(e.key===" "){ e.preventDefault(); endTurn(); }
+    else if(e.key.toLowerCase()==="h"){ $("helpScreen").classList.toggle("hidden"); }
+    else if(e.key==="Escape"){ S.selected=-1; $("helpScreen").classList.add("hidden"); render(); }
+  });
+  /* screenshot / demo states: #battle #draft #victory #defeat */
+  const hash=location.hash.replace("#","");
+  if(hash==="battle"||hash==="draft"||hash==="victory"||hash==="defeat"){
+    startCampaign();
+    S.stage = hash==="victory"?2:1;
+    S.player.hp = hash==="defeat"?3:19; S.enemy.hp = hash==="victory"?0:14;
+    S.round=5; S.season=0; S.player.maxEnergy=5; S.player.energy=3; S.enemy.energy=2;
+    S.player.hand=["dragon","bee","stag","lotus","hare"];
+    S.enemy.hand=["boar","finch","snail"];
+    S.board.player=[makeCreature("rose","player"),makeCreature("oak","player"),makeCreature("cat","player")];
+    S.board.enemy=[makeCreature("wolf","enemy"),null,makeCreature("owl","enemy")];
+    S.board.player.forEach(c=>c.sick=false); S.board.enemy.forEach(c=>{if(c)c.sick=false;});
+    S.stats={played:14,damage:31,wins:hash==="victory"?3:1,rounds:11};
+    log("⚔️ <b>Duelist Rose</b> strikes <b>Winter Wolf</b> for 5.");
+    log("🌸 Spring favours <b>Bloom</b> creatures: +1 attack.");
+    render();
+    if(hash==="draft"){ S.enemy.hp=0; S.stage=0; onBattleWon(); }
+    if(hash==="victory") showEnd(true);
+    if(hash==="defeat"){ S.player.hp=0; showEnd(false); }
+  }
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
