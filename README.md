@@ -4,7 +4,7 @@ An original, complete card game that plays **offline in a desktop browser** from
 files — no network requests, no build step, no dependencies. Built for the make.fun
 bounty **"Make the best card game"** (`best-card-game-20261218-0000`).
 
-![Petalfall battle](screenshots/2-battle.png)
+![Petalfall battle](screenshots/2-battle.jpg)
 
 ## How to play
 
@@ -51,7 +51,7 @@ Keyboard: `1`–`7` select · `←`/`→` lane · `Enter` plant · `Space` end t
 main.ts            Node 22 entrypoint: copies game/ + screenshots/ to the output
                    folder and writes dossier.json for the judge
 game/index.html    The complete game (HTML/CSS/JS, offline, no network)
-screenshots/       4 real renders: title, battle, draft, victory
+screenshots/       4 real renders: title, battle, victory, defeat
 LICENSE            MIT
 ```
 

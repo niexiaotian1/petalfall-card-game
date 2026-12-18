@@ -1,45 +1,33 @@
 // Petalfall — Duel of the Nine Orchards
 // Node 22 entrypoint for the make.fun "Make the best card game" bounty.
-// Copies the playable game and its screenshots to the output folder and
-// writes dossier.json describing the entry for the judge.
+// Copies the playable game (game/) and its screenshots (screenshots/) to the
+// output folder and writes dossier.json with the vendored make.fun library,
+// exactly as the bounty's scorer recomputes it.
 //
-// NOTE (submission step): the bounty kit vendors vendor/makefun-game.ts,
-// whose buildDossier() must produce dossier.json byte-for-byte. When the
-// kit is downloaded, copy that file in unchanged and replace writeDossier()
-// below with the kit's buildDossier call, exactly as the kit starter does.
-import { cpSync, mkdirSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+// Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR || join(root, "out");
 
 mkdirSync(out, { recursive: true });
 cpSync(join(root, "game"), join(out, "game"), { recursive: true });
+mkdirSync(join(out, "screenshots"), { recursive: true });
 if (existsSync(join(root, "screenshots"))) {
   cpSync(join(root, "screenshots"), join(out, "screenshots"), { recursive: true });
 }
 
-const screenshots = existsSync(join(root, "screenshots"))
-  ? readdirSync(join(root, "screenshots")).filter((f) => f.endsWith(".png")).sort()
-  : [];
-
-const dossier = {
-  title: "Petalfall — Duel of the Nine Orchards",
-  summary:
-    "An original lane-duel card game with a 3-keeper campaign. Plant creatures " +
-    "across three garden lanes, ride a rotating season wheel that buffs one of " +
-    "four suits each round, and draft new cards and relics after every victory. " +
-    "30 original cards, 6 keywords (Swift, Grow, Ward, Thorns, Splash, Root), " +
-    "a lane-aware AI, title/help/draft/victory/defeat screens, keyboard and " +
-    "mouse play, synthesized sound, zero network requests, one static HTML file.",
-  howToPlay:
-    "Open game/index.html in desktop Chrome. Click a card, then a glowing lane " +
-    "to plant it; End Turn to strike. Beat all three keepers to win the campaign.",
-  screenshots: screenshots.map((f) => `screenshots/${f}`),
-  entry: "game/index.html",
-  runtime: "static files, offline, desktop browser",
-};
-
-writeFileSync(join(out, "dossier.json"), JSON.stringify(dossier, null, 2) + "\n");
-console.log(`Petalfall: wrote game/, ${screenshots.length} screenshots and dossier.json to ${out}`);
+writeFileSync(
+  join(out, "dossier.json"),
+  buildDossier(out, {
+    text_max_bytes: 163840,
+    screenshots: { max: 4, max_bytes: 262144 },
+    game_max_files: 993,
+    game_max_bytes: 50331648,
+    game_path_max_bytes: 1000,
+  }),
+);
+console.log(`Petalfall: wrote game/, screenshots/ and dossier.json to ${out}`);
